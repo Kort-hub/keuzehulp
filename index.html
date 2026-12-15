@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOB Dilemma's van Kort – Ontdek jouw MBO-richting</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js voor het cirkeldiagram -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f7f5 100%);
+            min-height: 100vh;
+        }
+        .choice-card {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .choice-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.18);
+        }
+        .choice-card:active {
+            transform: scale(0.98);
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Top Navigatie / Header -->
+    <header class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🧭</span>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-slate-900 leading-tight">LOB Dilemma's</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Kies steeds wat het beste bij jou past</p>
+                </div>
+            </div>
+            <div id="header-badge" class="hidden bg-indigo-50 text-indigo-700 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-full border border-indigo-100">
+                Vraag <span id="current-num">1</span> van 20
+            </div>
+        </div>
+    </header>
+
+    <!-- Hoofdcontainer -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-4xl">
+
+            <!-- 1. STARTSCHERM -->
+            <section id="start-screen" class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center fade-in">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-indigo-100 text-4xl mb-6 shadow-inner">
+                    🚀
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                    Wat past echt bij jou?
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-8 leading-relaxed">
+                    Je krijgt straks <strong>20 korte dilemma's</strong>. Er is geen goed of fout antwoord! Kies steeds op gevoel wat jij het liefst zou doen. Aan het einde zie je in een <strong>cirkeldiagram</strong> welke MBO-richtingen het beste bij jou passen.
+                </p>
+
+                <!-- 6 Interessegebieden preview -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8 text-left">
+                    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">🛠️</span>
+                        <span class="text-xs sm:text-sm font-semibold text-amber-900">Praktisch & Techniek</span>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">🤝</span>
+                        <span class="text-xs sm:text-sm font-semibold text-rose-900">Sociaal & Zorg</span>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">🎨</span>
+                        <span class="text-xs sm:text-sm font-semibold text-purple-900">Creatief & Vormgeving</span>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">💼</span>
+                        <span class="text-xs sm:text-sm font-semibold text-emerald-900">Ondernemend & Handel</span>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">📋</span>
+                        <span class="text-xs sm:text-sm font-semibold text-sky-900">Administratief & Organisatie</span>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">💻</span>
+                        <span class="text-xs sm:text-sm font-semibold text-indigo-900">Digitaal & ICT</span>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg shadow-indigo-200 transition transform hover:-translate-y-0.5 cursor-pointer">
+                    Start de 20 dilemma's &rarr;
+                </button>
+            </section>
+
+            <!-- 2. DILEMMA SCHERM -->
+            <section id="quiz-screen" class="hidden fade-in">
+                <!-- Voortgangsbalk -->
+                <div class="mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between text-xs font-semibold text-slate-500 mb-2">
+                        <span>Voortgang</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div id="progress-bar" class="bg-indigo-600 h-3 rounded-full transition-all duration-300" style="width: 5%"></div>
+                    </div>
+                </div>
+
+                <!-- Vraagkaart -->
+                <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
+                    <div class="text-center mb-6 sm:mb-8">
+                        <span class="inline-block bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                            Dilemma <span id="q-number-label">1</span> / 20
+                        </span>
+                        <h2 id="question-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                            Waar kies jij voor?
+                        </h2>
+                    </div>
+
+                    <!-- Twee Opties (A vs B) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch relative">
+                        <!-- Optie A -->
+                        <button id="option-a-btn" onclick="selectOption('A')" class="choice-card text-left bg-slate-50 hover:bg-indigo-50/70 border-2 border-slate-200 hover:border-indigo-500 rounded-2xl p-6 flex flex-col justify-between cursor-pointer group">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span id="option-a-emoji" class="text-4xl sm:text-5xl bg-white p-3 rounded-2xl shadow-sm group-hover:scale-110 transition-transform">🛠️</span>
+                                    <span class="text-xs font-bold text-slate-400 group-hover:text-indigo-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">Optie A</span>
+                                </div>
+                                <h3 id="option-a-text" class="text-lg sm:text-xl font-bold text-slate-900 mb-2">
+                                    Met je handen iets maken of repareren
+                                </h3>
+                                <p id="option-a-sub" class="text-sm text-slate-600">
+                                    Lekker actief bezig zijn met gereedschap en materialen.
+                                </p>
+                            </div>
+                            <div class="mt-6 pt-3 border-t border-slate-200/70 flex items-center justify-between text-indigo-600 font-semibold text-sm opacity-80 group-hover:opacity-100">
+                                <span>Kies deze optie</span>
+                                <span>&rarr;</span>
+                            </div>
+                        </button>
+
+                        <!-- VS Badge in het midden op desktop -->
+                        <div class="hidden md:flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-900 text-white font-extrabold text-xs shadow-md z-10 border-4 border-white">
+                            OF
+                        </div>
+
+                        <!-- Optie B -->
+                        <button id="option-b-btn" onclick="selectOption('B')" class="choice-card text-left bg-slate-50 hover:bg-teal-50/70 border-2 border-slate-200 hover:border-teal-500 rounded-2xl p-6 flex flex-col justify-between cursor-pointer group">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span id="option-b-emoji" class="text-4xl sm:text-5xl bg-white p-3 rounded-2xl shadow-sm group-hover:scale-110 transition-transform">🤝</span>
+                                    <span class="text-xs font-bold text-slate-400 group-hover:text-teal-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">Optie B</span>
+                                </div>
+                                <h3 id="option-b-text" class="text-lg sm:text-xl font-bold text-slate-900 mb-2">
+                                    Mensen helpen en verzorgen
+                                </h3>
+                                <p id="option-b-sub" class="text-sm text-slate-600">
+                                    Zorgen dat anderen zich fijn en veilig voelen.
+                                </p>
+                            </div>
+                            <div class="mt-6 pt-3 border-t border-slate-200/70 flex items-center justify-between text-teal-600 font-semibold text-sm opacity-80 group-hover:opacity-100">
+                                <span>Kies deze optie</span>
+                                <span>&rarr;</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Navigatie onderaan (Vorige vraag) -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <button id="prev-btn" onclick="prevQuestion()" class="text-sm font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-slate-100 transition disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
+                            &larr; Vorige vraag
+                        </button>
+                        <span class="text-xs text-slate-400">Tip: kies snel op je eerste gevoel!</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. RESULTAATSCHERM MET CIRKELDIAGRAM -->
+            <section id="result-screen" class="hidden fade-in space-y-6">
+                <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-6">
+                        <div>
+                            <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                                🎉 Jouw LOB-uitslag is klaar!
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                                Jouw Interesseprofiel
+                            </h2>
+                            <p class="text-slate-600 text-sm mt-1">
+                                Gebruik deze uitslag om in Learnbeat je Top 3 MBO-opleidingen op te zoeken.
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="copyResultText()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
+                                <span>📋</span> Kopieer uitslag voor Learnbeat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Melding bij kopiëren -->
+                    <div id="copy-toast" class="hidden mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-2xl text-sm font-medium flex items-center justify-between">
+                        <span>✅ Jouw top 3 en percentages zijn gekopieerd! Je kunt ze nu plakken in Learnbeat.</span>
+                        <button onclick="document.getElementById('copy-toast').classList.add('hidden')" class="text-emerald-600 font-bold ml-4 cursor-pointer">&times;</button>
+                    </div>
+
+                    <!-- Grid met Cirkeldiagram links en Top 3 rechts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- Cirkeldiagram Container -->
+                        <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                            <h3 class="font-bold text-slate-800 text-sm mb-3">Verdeling van jouw keuzes (%)</h3>
+                            <div class="relative w-full max-w-[270px] aspect-square">
+                                <canvas id="resultsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Top 3 Interessegebieden + MBO-richtingen -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                                <span>🏆</span> Jouw Top 3 Richtingen & MBO-tips
+                            </h3>
+                            <div id="top3-container" class="space-y-3">
+                                <!-- Wordt dynamisch gevuld via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Volledig overzicht alle 6 gebieden -->
+                    <div class="mt-8 pt-6 border-t border-slate-100">
+                        <h4 class="font-bold text-sm text-slate-700 mb-3">Alle 6 interessegebieden op een rij:</h4>
+                        <div id="all-scores-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <!-- Wordt dynamisch gevuld -->
+                        </div>
+                    </div>
+
+                    <!-- Actieknoppen onderaan -->
+                    <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <a href="https://www.kiesmbo.nl" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto text-center bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                            Zoek opleidingen op KiesMBO.nl &nearr;
+                        </a>
+                        <button onclick="resetQuiz()" class="w-full sm:w-auto text-slate-600 hover:text-slate-900 font-semibold text-sm px-4 py-2.5 rounded-xl hover:bg-slate-100 transition cursor-pointer">
+                            🔄 Test opnieuw doen
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-400 py-4 px-4">
+        LOB Keuzehulp voor het VMBO • Geïnspireerd op de 6 interessegebieden
+    </footer>
+
+    <script>
+        // Definieer de 6 interessegebieden met kleuren, beschrijving en bijpassende MBO-opleidingen (niveau 2, 3, 4)
+        const CATEGORIES = {
+            praktisch: {
+                id: 'praktisch',
+                name: 'Praktisch & Techniek',
+                emoji: '🛠️',
+                color: '#f59e0b', // Amber
+                bgClass: 'bg-amber-50 border-amber-200 text-amber-900',
+                badgeClass: 'bg-amber-100 text-amber-800',
+                description: 'Je werkt graag met je handen, bent praktisch ingesteld en ziet graag direct resultaat van je werk.',
+                mboExamples: 'Autotechnicus, Timmerman, Elektricien, Installatiemonteur, Hovenier, Logistiek medewerker'
+            },
+            sociaal: {
+                id: 'sociaal',
+                name: 'Sociaal & Zorg',
+                emoji: '🤝',
+                color: '#f43f5e', // Rose
+                bgClass: 'bg-rose-50 border-rose-200 text-rose-900',
+                badgeClass: 'bg-rose-100 text-rose-800',
+                description: 'Je helpt graag andere mensen, kunt goed luisteren en werkt het liefst samen in een gezellig team.',
+                mboExamples: 'Verzorgende IG, Pedagogisch medewerker (kinderopvang), Helpende Zorg & Welzijn, Sport & Bewegen, Kapper'
+            },
+            creatief: {
+                id: 'creatief',
+                name: 'Creatief & Vormgeving',
+                emoji: '🎨',
+                color: '#a855f7', // Purple
+                bgClass: 'bg-purple-50 border-purple-200 text-purple-900',
+                badgeClass: 'bg-purple-100 text-purple-800',
+                description: 'Je hebt gevoel voor stijl, kleur en vorm, bedenkt graag nieuwe dingen en maakt dingen mooi.',
+                mboExamples: 'Mediavormgever, Ruimtelijk vormgever (etaleren/interieur), Kok / Bakker, Bloemist, Fotografie & AV'
+            },
+            ondernemend: {
+                id: 'ondernemend',
+                name: 'Ondernemend & Handel',
+                emoji: '💼',
+                color: '#10b981', // Emerald
+                bgClass: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+                badgeClass: 'bg-emerald-100 text-emerald-800',
+                description: 'Je durft initiatief te nemen, overtuigt graag anderen en houdt van actie, verkoop of horeca.',
+                mboExamples: 'Verkoper / Retail specialist, Horecaondernemer / Gastheer, Junior accountmanager, Evenementenorganisatie'
+            },
+            administratief: {
+                id: 'administratief',
+                name: 'Administratief & Organisatie',
+                emoji: '📋',
+                color: '#0ea5e9', // Sky
+                bgClass: 'bg-sky-50 border-sky-200 text-sky-900',
+                badgeClass: 'bg-sky-100 text-sky-800',
+                description: 'Je werkt netjes en nauwkeurig, houdt van overzicht, plannen en zorgen dat alles op rolletjes loopt.',
+                mboExamples: 'Financieel administratief medewerker, Office & Management support, Juridisch medewerker, Planner logistiek'
+            },
+            digitaal: {
+                id: 'digitaal',
+                name: 'Digitaal & ICT',
+                emoji: '💻',
+                color: '#6366f1', // Indigo
+                bgClass: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+                badgeClass: 'bg-indigo-100 text-indigo-800',
+                description: 'Je bent handig met computers, apps en techniek, en vindt het leuk om digitale problemen op te lossen.',
+                mboExamples: 'Medewerker ICT support, Software developer, Allround medewerker IT systems & devices, Gamedeveloper'
+            }
+        };
+
+        // 20 uitgebalanceerde dilemma's (elke categorie komt 6 tot 7 keer voor)
+        const DILEMMAS = [
+            {
+                title: "Wat doe je liever tijdens een project?",
+                a: { text: "Iets stevigs bouwen of in elkaar zetten", sub: "Lekker bezig zijn met gereedschap en materialen.", emoji: "🔨", cat: "praktisch" },
+                b: { text: "Een poster, logo of filmpje ontwerpen", sub: "Zorgen dat het er creatief en opvallend uitziet.", emoji: "🎨", cat: "creatief" }
+            },
+            {
+                title: "Welke bijbaan spreekt jou het meeste aan?",
+                a: { text: "Klanten helpen in een drukke winkel of op een terras", sub: "Veel contact en mensen overtuigen van een goed product.", emoji: "🛍️", cat: "ondernemend" },
+                b: { text: "Kinderen begeleiden bij een sportclub of opvang", sub: "Zorgen voor een fijne sfeer en mensen ondersteunen.", emoji: "🧸", cat: "sociaal" }
+            },
+            {
+                title: "Er is een storing op school. Wat doe jij?",
+                a: { text: "Uitzoeken waarom de wifi of computers het niet doen", sub: "In de instellingen duiken en het digitale probleem fixen.", emoji: "💻", cat: "digitaal" },
+                b: { text: "Een duidelijke lijst maken wie waar moet zijn", sub: "Overzicht houden en alles netjes voor iedereen regelen.", emoji: "📋", cat: "administratief" }
+            },
+            {
+                title: "Waar krijg je meer energie van?",
+                a: { text: "Buiten werken of in een grote werkplaats", sub: "Niet stilzitten, maar lekker fysiek bezig zijn.", emoji: "🚜", cat: "praktisch" },
+                b: { text: "Mensen verzorgen of een luisterend oor bieden", sub: "Iemand helpen die het even niet alleen kan.", emoji: "🩺", cat: "sociaal" }
+            },
+            {
+                title: "Jullie organiseren een schoolfeest. Wat is jouw taak?",
+                a: { text: "De kaartverkoop en sponsors regelen", sub: "Zorgen voor zoveel mogelijk bezoekers en winst.", emoji: "📢", cat: "ondernemend" },
+                b: { text: "De zaal mooi aankleden en de verlichting bedenken", sub: "Een toffe sfeer en uitstraling neerzetten.", emoji: "✨", cat: "creatief" }
+            },
+            {
+                title: "Welke taak past beter bij jou?",
+                a: { text: "Bestellingen controleren en netjes in de computer zetten", sub: "Geen foutje missen en alles op orde hebben.", emoji: "🗂️", cat: "administratief" },
+                b: { text: "Een kapotte fiets, scooter of motor repareren", sub: "Sleutelen totdat het weer helemaal werkt.", emoji: "🔧", cat: "praktisch" }
+            },
+            {
+                title: "Wat leer je liever?",
+                a: { text: "Hoe je een eigen website of simpele game bouwt", sub: "Werken met code, apps en slimme software.", emoji: "👾", cat: "digitaal" },
+                b: { text: "Hoe je goed omgaat met ouderen of patiënten", sub: "Geduld hebben en mensen echt vooruit helpen.", emoji: "❤️", cat: "sociaal" }
+            },
+            {
+                title: "Kies één van deze twee opdrachten:",
+                a: { text: "Een nieuw gerecht bedenken en mooi opmaken", sub: "Smaken en kleuren combineren als een echte chef.", emoji: "🧁", cat: "creatief" },
+                b: { text: "Een budget en planning maken voor een reis", sub: "Alle kosten en tijden precies op een rijtje zetten.", emoji: "🧮", cat: "administratief" }
+            },
+            {
+                title: "In een groepje neem jij vaak de rol van...",
+                a: { text: "De leider die knopen doorhakt en het presenteert", sub: "Jij durft het woord te nemen en anderen mee te krijgen.", emoji: "🎤", cat: "ondernemend" },
+                b: { text: "De techneut die alles op de laptop regelt", sub: "Jij weet precies hoe alle programma's werken.", emoji: "🖥️", cat: "digitaal" }
+            },
+            {
+                title: "Wat lijkt je leuker om te doen op een werkdag?",
+                a: { text: "Een kamer schilderen, behangen of betimmeren", sub: "Aan het einde van de dag zie je meteen wat je hebt gemaakt.", emoji: "🪚", cat: "praktisch" },
+                b: { text: "Samen met een collega een plan maken voor een klant", sub: "Overleggen en samen tot de beste oplossing komen.", emoji: "🤝", cat: "sociaal" }
+            },
+            {
+                title: "Waar ben je het meest trots op?",
+                a: { text: "Als je een mooie foto, tekening of video hebt gemaakt", sub: "Iets origineels dat helemaal uit jouw eigen hoofd komt.", emoji: "📸", cat: "creatief" },
+                b: { text: "Als je een goede deal hebt gesloten of iets hebt verkocht", sub: "Jouw vlotte babbel heeft voor resultaat gezorgd.", emoji: "🤝", cat: "ondernemend" }
+            },
+            {
+                title: "Welke werkomgeving spreekt je meer aan?",
+                a: { text: "Een rustig kantoor waar alles netjes geordend is", sub: "Duidelijke afspraken, vaste tijden en overzicht.", emoji: "🏢", cat: "administratief" },
+                b: { text: "Een ICT-bedrijf vol schermen en moderne gadgets", sub: "Altijd bezig met de nieuwste digitale ontwikkelingen.", emoji: "📱", cat: "digitaal" }
+            },
+            {
+                title: "Wat doe je liever in een magazijn of winkel?",
+                a: { text: "Met een heftruck of kar zware spullen verplaatsen", sub: "Lekker aanpakken en zorgen dat de voorraad klopt.", emoji: "📦", cat: "praktisch" },
+                b: { text: "De etalage of schappen zo mooi mogelijk inrichten", sub: "Zorgen dat klanten meteen naar binnen willen lopen.", emoji: "👗", cat: "creatief" }
+            },
+            {
+                title: "Hoe help jij een klasgenoot het liefst?",
+                a: { text: "Door rustig naast diegene te zitten en te luisteren", sub: "Aandacht geven en zorgen dat diegene zich beter voelt.", emoji: "💬", cat: "sociaal" },
+                b: { text: "Door samen een strakke planning voor de toetsweek te maken", sub: "Structuur aanbrengen zodat het werk overzichtelijk wordt.", emoji: "📅", cat: "administratief" }
+            },
+            {
+                title: "Stel je start een eigen bedrijfje. Wat wordt het?",
+                a: { text: "Een webshop of handel in populaire sneakers/gadgets", sub: "Inkopen, slim reclame maken en winst draaien.", emoji: "📈", cat: "ondernemend" },
+                b: { text: "Een reparatieservice voor telefoons en laptops", sub: "Onderdelen vervangen en apparaten weer snel maken.", emoji: "🔌", cat: "digitaal" }
+            },
+            {
+                title: "Wat trekt jou meer in de horeca of toerisme?",
+                a: { text: "Gasten ontvangen, bedienen en het naar hun zin maken", sub: "Gastvrij zijn en gezellig een praatje maken.", emoji: "🍽️", cat: "sociaal" },
+                b: { text: "De reserveringen, betalingen en roosters beheren", sub: "Zorgen dat achter de schermen alles klopt.", emoji: "💳", cat: "administratief" }
+            },
+            {
+                title: "Welke klus pak jij als eerste op?",
+                a: { text: "Een tuin aanleggen of bestrating leggen", sub: "Buiten in de frisse lucht werken met je spieren.", emoji: "🌱", cat: "praktisch" },
+                b: { text: "Een promo-video monteren voor social media", sub: "Knippen, plakken en muziekjes toevoegen op de computer.", emoji: "🎬", cat: "digitaal" }
+            },
+            {
+                title: "Waar word jij blij van?",
+                a: { text: "Mensen een nieuwe look geven (haar, make-up of kleding)", sub: "Creatief bezig zijn en iemand laten stralen.", emoji: "💇", cat: "creatief" },
+                b: { text: "Een evenement of sporttoernooi leiden en aansturen", sub: "Zorgen dat iedereen weet wat er moet gebeuren.", emoji: "🏆", cat: "ondernemend" }
+            },
+            {
+                title: "Kies wat het beste bij jouw karakter past:",
+                a: { text: "Ik ben zorgzaam en help graag anderen", sub: "Mensen komen snel naar mij toe voor hulp of advies.", emoji: "🩹", cat: "sociaal" },
+                b: { text: "Ik ben technisch en snap snel hoe apparaten werken", sub: "Ik haal dingen graag uit elkaar om te zien hoe het zit.", emoji: "⚙️", cat: "praktisch" }
+            },
+            {
+                title: "De laatste! Wat kies je voor je toekomstige baan?",
+                a: { text: "Afwisselend werk met klanten, actie en uitdaging", sub: "Elke dag is anders en je kunt doorgroeien.", emoji: "🚀", cat: "ondernemend" },
+                b: { text: "Duidelijk werk met computers, data en overzicht", sub: "Je weet precies waar je aan toe bent en werkt secuur.", emoji: "📊", cat: "administratief" }
+            }
+        ];
+
+        // State variabelen
+        let currentIndex = 0;
+        let userAnswers = new Array(DILEMMAS.length).fill(null); // Slaat 'A' of 'B' op per vraag
+        let chartInstance = null;
+
+        // DOM elementen
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const headerBadge = document.getElementById('header-badge');
+
+        // Start de quiz
+        function startQuiz() {
+            currentIndex = 0;
+            userAnswers = new Array(DILEMMAS.length).fill(null);
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            headerBadge.classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // Toon de huidige vraag
+        function renderQuestion() {
+            const q = DILEMMAS[currentIndex];
+            const total = DILEMMAS.length;
+
+            // Update tellers & voortgang
+            document.getElementById('current-num').textContent = currentIndex + 1;
+            document.getElementById('q-number-label').textContent = currentIndex + 1;
+            const percent = Math.round(((currentIndex) / total) * 100);
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${Math.max(5, percent)}%`;
+
+            // Vul teksten en emoji's
+            document.getElementById('question-title').textContent = q.title;
+
+            document.getElementById('option-a-emoji').textContent = q.a.emoji;
+            document.getElementById('option-a-text').textContent = q.a.text;
+            document.getElementById('option-a-sub').textContent = q.a.sub;
+
+            document.getElementById('option-b-emoji').textContent = q.b.emoji;
+            document.getElementById('option-b-text').textContent = q.b.text;
+            document.getElementById('option-b-sub').textContent = q.b.sub;
+
+            // Markeer eerder gekozen antwoord indien leerling teruggaat
+            const btnA = document.getElementById('option-a-btn');
+            const btnB = document.getElementById('option-b-btn');
+            btnA.classList.remove('ring-4', 'ring-indigo-300', 'border-indigo-600', 'bg-indigo-50/70');
+            btnB.classList.remove('ring-4', 'ring-teal-300', 'border-teal-600', 'bg-teal-50/70');
+
+            if (userAnswers[currentIndex] === 'A') {
+                btnA.classList.add('ring-4', 'ring-indigo-300', 'border-indigo-600', 'bg-indigo-50/70');
+            } else if (userAnswers[currentIndex] === 'B') {
+                btnB.classList.add('ring-4', 'ring-teal-300', 'border-teal-600', 'bg-teal-50/70');
+            }
+
+            // Vorige knop state
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+        }
+
+        // Verwerk keuze van de leerling
+        function selectOption(choice) {
+            userAnswers[currentIndex] = choice;
+
+            if (currentIndex < DILEMMAS.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Ga één vraag terug
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        // Bereken scores en toon het cirkeldiagram + top 3
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            headerBadge.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            // Tel punten per categorie
+            const counts = {
+                praktisch: 0,
+                sociaal: 0,
+                creatief: 0,
+                ondernemend: 0,
+                administratief: 0,
+                digitaal: 0
+            };
+
+            userAnswers.forEach((ans, idx) => {
+                const q = DILEMMAS[idx];
+                if (ans === 'A') counts[q.a.cat]++;
+                if (ans === 'B') counts[q.b.cat]++;
+            });
+
+            const totalAnswers = DILEMMAS.length;
+
+            // Zet om naar gesorteerde array met percentages
+            const sortedResults = Object.keys(CATEGORIES).map(key => {
+                const count = counts[key];
+                const percentage = Math.round((count / totalAnswers) * 100);
+                return {
+                    ...CATEGORIES[key],
+                    count,
+                    percentage
+                };
+            }).sort((a, b) => b.count - a.count);
+
+            // Bewaar voor kopieerfunctie
+            window.latestResults = sortedResults;
+
+            // 1. Render Cirkeldiagram (Doughnut / Pie chart)
+            renderChart(sortedResults);
+
+            // 2. Render Top 3 kaarten
+            const top3Container = document.getElementById('top3-container');
+            top3Container.innerHTML = '';
+
+            sortedResults.slice(0, 3).forEach((item, index) => {
+                const medal = index === 0 ? '🥇 #1' : index === 1 ? '🥈 #2' : '🥉 #3';
+                const card = document.createElement('div');
+                card.className = `rounded-2xl border p-4 ${item.bgClass} transition`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-xs px-2.5 py-0.5 rounded-full bg-white/80 shadow-xs">${medal}</span>
+                            <span class="text-xl">${item.emoji}</span>
+                            <h4 class="font-extrabold text-base sm:text-lg">${item.name}</h4>
+                        </div>
+                        <span class="font-extrabold text-base sm:text-lg bg-white/90 px-3 py-0.5 rounded-xl shadow-xs">
+                            ${item.percentage}%
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm opacity-90 mb-2">${item.description}</p>
+                    <div class="bg-white/75 rounded-xl p-2.5 text-xs">
+                        <span class="font-bold">Passende MBO-opleidingen:</span> ${item.mboExamples}
+                    </div>
+                `;
+                top3Container.appendChild(card);
+            });
+
+            // 3. Render alle 6 scores onderaan
+            const allGrid = document.getElementById('all-scores-grid');
+            allGrid.innerHTML = '';
+            sortedResults.forEach(item => {
+                const badge = document.createElement('div');
+                badge.className = 'flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs sm:text-sm';
+                badge.innerHTML = `
+                    <span class="flex items-center gap-1.5 font-medium text-slate-700 truncate">
+                        <span>${item.emoji}</span>
+                        <span class="truncate">${item.name}</span>
+                    </span>
+                    <span class="font-bold text-slate-900 ml-2">${item.percentage}%</span>
+                `;
+                allGrid.appendChild(badge);
+            });
+        }
+
+        // Teken het cirkeldiagram met Chart.js
+        function renderChart(sortedResults) {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: sortedResults.map(r => `${r.emoji} ${r.name}`),
+                    datasets: [{
+                        data: sortedResults.map(r => r.percentage),
+                        backgroundColor: sortedResults.map(r => r.color),
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false // We tonen een eigen duidelijke legenda ernaast/eronder
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.parsed}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Kopieer resultaat naar klembord voor Learnbeat (gebruikt execCommand i.v.m. iframe veiligheid)
+        function copyResultText() {
+            if (!window.latestResults) return;
+            const top3 = window.latestResults.slice(0, 3);
+            const textToCopy =
+                `Mijn LOB Dilemma-uitslag:\n` +
+                `1. ${top3[0].name} (${top3[0].percentage}%) - bijv. ${top3[0].mboExamples.split(',')[0]}\n` +
+                `2. ${top3[1].name} (${top3[1].percentage}%) - bijv. ${top3[1].mboExamples.split(',')[0]}\n` +
+                `3. ${top3[2].name} (${top3[2].percentage}%) - bijv. ${top3[2].mboExamples.split(',')[0]}`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-toast').classList.remove('hidden');
+            } catch (err) {
+                console.error('Kopiëren mislukt', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Opnieuw starten
+        function resetQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
